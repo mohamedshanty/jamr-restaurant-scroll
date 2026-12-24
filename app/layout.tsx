@@ -1,17 +1,39 @@
-import type { Metadata } from "next";
-import { Tajawal } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Lalezar, Tajawal } from "next/font/google";
 import "./globals.css";
 
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800", "900"],
+  weight: ["400", "700"],
   variable: "--font-tajawal",
   display: "swap",
 });
+const lalezar = Lalezar({
+  subsets: ["arabic", "latin"],
+  weight: "400",
+  variable: "--font-display",
+  display: "swap",
+});
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: "جمر",
+  servesCuisine: ["Burgers", "Pizza"],
+  telephone: "+972597867603",
+  priceRange: "₪₪",
+  address: { "@type": "PostalAddress", addressLocality: "الرمال، مدينة غزة", addressCountry: "PS" },
+  openingHours: "Mo-Su 12:00-24:00",
+  hasMenu: "https://jamr-restaurant-scroll.vercel.app/#menu",
+  url: "https://jamr-restaurant-scroll.vercel.app/",
+};
+
+export const viewport: Viewport = { themeColor: "#0b0b0b" };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jamr-restaurant-scroll.vercel.app"),
+  icons: { icon: "/favicon.svg" },
   title: "جمر | برجر وبيتزا على الجمر",
-  description: "مطعم متخصص بالبرجر والبيتزا فقط. طبقات تنزل، وبيتزا تطير، وجبنة تمغط مع كل سكرول.",
+  description: "جمر متخصص بالبرجر والبيتزا بس، على الجمر والحطب. جبنة بتمغط وطعم بيجنن، اطلب واتساب.",
   openGraph: {
     title: "جمر | برجر وبيتزا على الجمر",
     description: "برجر وبيتزا فقط، على الجمر. اطلب عبر واتساب.",
@@ -25,8 +47,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={tajawal.variable}>
-      <body>{children}</body>
+    <html lang="ar" dir="rtl" className={`${tajawal.variable} ${lalezar.variable}`}>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {children}
+      </body>
     </html>
   );
 }

@@ -5,49 +5,60 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import JourneyVideo from "./JourneyVideo";
+import "lenis/dist/lenis.css";
+import JourneyVideo, { type JourneyVideoHandle } from "./JourneyVideo";
 
 const DURATION = 20;
+const HOLD = 0.12; // آخر 12% من السكرول ثابتة على الفريم الأخير
 const scenes = [
-  { kicker: "01 — البرجر", title: "طبقة فوق طبقة", text: "أول طبقة تنزل، والباقي ييجي من كل اتجاه… لحد ما آخر طبقة تنزل بقوة وتكمل البرجر." },
-  { kicker: "02 — البيتزا", title: "بيتزا تطير", text: "من قلب الجمر، بيتزا تطير وتنزل بقوة. عجينة مخبوزة على الحطب وجبنة ذايبة." },
-  { kicker: "03 — الجبنة", title: "كمّل سكرول… الجبنة تمغط", text: "كل ما نزلت بالسكرول، القطعة ترتفع والجبنة تمغط أكثر. هيك بالزبط لما توصلك سخنة." },
-  { kicker: "04 — جمر", title: "برجر وبيتزا. بس.", text: "ما بنعمل غيرهم، وعشان هيك بنعملهم صح. اطلب هلقيت عبر واتساب." },
+  { kicker: "01 — البرجر", title: "طبقة فوق طبقة", text: "لحم مشوي على الجمر، جبنة ذايبة وخضرة طازة. هيك البرجر بينعمل صح." },
+  { kicker: "02 — البيتزا", title: "بيتزا على الحطب", text: "عجينة رقيقة مقرمشة من الأطراف، صوص بندورة وموزاريلا ذايبة على الآخر." },
+  { kicker: "03 — الجبنة", title: "شدّها… الجبنة بتمغط", text: "قطعة سخنة وجبنة بتمغط معك لآخر لحظة. هيك بتوصل لعندك." },
+  { kicker: "04 — جمر", title: "برجر وبيتزا. بس.", text: "ما بنعمل غيرهم، وعشان هيك بنعملهم صح. جعان؟ اطلب هلقيت واتساب." },
 ];
 const sceneRanges = [[0, 7], [7, 11], [11, 17], [17, 20]] as const;
 const whatsappHref = `https://wa.me/972597867603?text=${encodeURIComponent("مرحباً جمر، بدي أطلب")}`;
+const orderHref = (item: string) =>
+  `https://wa.me/972597867603?text=${encodeURIComponent(`مرحباً جمر، بدي أطلب: ${item}`)}`;
 
 const burgers = [
-  { name: "برجر جمر الكلاسيك", desc: "لحم بقري مشوي على الجمر، جبنة شيدر ذايبة، خس وبندورة وصوص جمر." },
-  { name: "دبل سماش", desc: "قطعتين لحم مضغوطين على الصاج، جبنة مضاعفة وبصل مكرمل." },
-  { name: "برجر الجبنة الممغط", desc: "جبنة زيادة تنسحب مع كل قضمة، مخلل وصوص حار خفيف." },
+  { name: "برجر جمر الكلاسيك", price: 25, desc: "لحم بقري مشوي على الجمر، جبنة شيدر ذايبة، خس وبندورة وصوص جمر." },
+  { name: "دبل سماش", price: 35, desc: "قطعتين لحم مضغوطين على الصاج، جبنة مضاعفة وبصل مكرمل." },
+  { name: "برجر الجبنة الممغط", price: 30, desc: "جبنة زيادة تنسحب مع كل قضمة، مخلل وصوص حار خفيف." },
 ];
 const pizzas = [
-  { name: "بيبروني على الحطب", desc: "عجينة رقيقة، صوص بندورة، موزاريلا وبيبروني مقرمش من الأطراف." },
-  { name: "مارغريتا جمر", desc: "بندورة وموزاريلا وريحان طازج، على عجينة مخمرة ببطء." },
-  { name: "أربع أجبان", desc: "موزاريلا وشيدر وبارميزان وجبنة زرقاء، لمحبي الجبنة بجد." },
+  { name: "بيبروني على الحطب", price: 40, desc: "عجينة رقيقة، صوص بندورة، موزاريلا وبيبروني مقرمش من الأطراف." },
+  { name: "مارغريتا جمر", price: 30, desc: "بندورة وموزاريلا وريحان طازج، على عجينة مخمرة ببطء." },
+  { name: "أربع أجبان", price: 45, desc: "موزاريلا وشيدر وبارميزان وجبنة زرقاء، لمحبي الجبنة بجد." },
 ];
 
 export default function RestaurantJourney() {
   const root = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
   const [activeScene, setActiveScene] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const activeSceneRef = useRef(0);
+  const videoHandle = useRef<JourneyVideoHandle>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   const goToScene = (index: number) => {
     const journey = document.getElementById("journey");
     if (!journey) return;
     const [a, b] = sceneRanges[index];
-    const top = journey.offsetTop + (((a + b) / 2) / DURATION) * window.innerHeight * 4.2;
+    const top = journey.offsetTop + (((a + b) / 2) / DURATION) * (1 - HOLD) * window.innerHeight * 4.2;
     if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.2 });
     else window.scrollTo({ top, behavior: "smooth" });
   };
 
   useEffect(() => {
+    const t = window.setTimeout(() => setLoaded(true), 1300);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ duration: 1.25, smoothWheel: true });
+    const lenis = new Lenis({ duration: 1.25, smoothWheel: true, anchors: true });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -61,11 +72,14 @@ export default function RestaurantJourney() {
       let raf = 0;
 
       const renderProgress = (p: number) => {
-        setProgress(p);
+        videoHandle.current?.setProgress(p);
         const time = p * DURATION;
         const found = sceneRanges.findIndex(([a, b]) => time >= a && time < b);
         const activeIdx = time >= DURATION ? scenes.length - 1 : Math.max(0, found);
-        setActiveScene(activeIdx);
+        if (activeIdx !== activeSceneRef.current) {
+          activeSceneRef.current = activeIdx;
+          setActiveScene(activeIdx);
+        }
         copies.forEach((copy, i) => {
           const [a, b] = sceneRanges[i];
           const len = b - a;
@@ -105,9 +119,17 @@ export default function RestaurantJourney() {
         end: "+=420%",
         pin: true,
         anticipatePin: 1,
-        onUpdate: (self) => { targetProgress = self.progress; kick(); },
-        onRefresh: (self) => { targetProgress = self.progress; displayedProgress = self.progress; renderProgress(displayedProgress); },
+        onUpdate: (self) => { targetProgress = Math.min(1, self.progress / (1 - HOLD)); kick(); },
+        onRefresh: (self) => { targetProgress = Math.min(1, self.progress / (1 - HOLD)); displayedProgress = targetProgress; renderProgress(displayedProgress); },
       });
+      const header = document.querySelector(".site-header");
+      const menuEl = document.getElementById("menu");
+      const onScrollHeader = () => {
+        if (header && menuEl) header.classList.toggle("solid", menuEl.getBoundingClientRect().top <= 80);
+      };
+      lenis.on("scroll", onScrollHeader);
+      window.addEventListener("scroll", onScrollHeader, { passive: true });
+      onScrollHeader();
       return () => cancelAnimationFrame(raf);
     }, root);
 
@@ -121,25 +143,29 @@ export default function RestaurantJourney() {
 
   return (
     <main ref={root} id="top">
-      <a className="skip-link" href="#menu">تخطي إلى المنيو</a>
+      <div className={loaded ? "loader done" : "loader"} aria-hidden="true">
+        <span className="brand">جمر<span>.</span></span>
+        <span className="loader-dot" />
+      </div>
+      <a className="skip-link" href="#menu">روح للمنيو</a>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="جمر">جمر<span>.</span></a>
         <nav aria-label="التنقل الرئيسي">
           <a href="#journey">الرحلة</a>
           <a href="#menu">المنيو</a>
-          <a className="nav-cta" href="#order">اطلب الآن</a>
+          <a className="nav-cta" href="#order">اطلب هلقيت</a>
         </nav>
       </header>
 
       <section className="journey" id="journey" aria-label="رحلة البرجر والبيتزا">
         <div className="stage">
-          <JourneyVideo progress={progress} />
+          <JourneyVideo ref={videoHandle} />
           <div className="copy-wrap">
             {scenes.map((scene, i) => (
               <article className="scene-copy" key={scene.title}>
                 <p className="kicker">{scene.kicker}</p>
                 {i === 0
-                  ? <h1 className="title-reveal"><span className="title-line">{scene.title}</span></h1>
+                  ? <h1 className="title-reveal"><span className="sr-only">جمر، برجر وبيتزا على الجمر في الرمال، غزة — </span><span className="title-line">{scene.title}</span></h1>
                   : <h2 className="title-reveal"><span className="title-line">{scene.title}</span></h2>}
                 <p className="lead">{scene.text}</p>
                 {i === scenes.length - 1 && (
@@ -162,6 +188,33 @@ export default function RestaurantJourney() {
         </div>
       </section>
 
+
+      <section className="top-section" aria-label="الأكثر طلباً">
+        <div className="menu-head">
+          <p className="kicker">الأكثر طلباً</p>
+          <h2>اللي بيطلبوه الكل</h2>
+        </div>
+        <div className="top-grid">
+          {[
+            { name: "برجر جمر الكلاسيك", price: 25, img: "/images/top-burger.jpg", desc: "لحم على الجمر وجبنة شيدر ذايبة وصوص جمر." },
+            { name: "بيبروني على الحطب", price: 40, img: "/images/top-pizza.jpg", desc: "بيبروني مقرمش وموزاريلا على عجينة رقيقة." },
+            { name: "برجر الجبنة الممغط", price: 30, img: "/images/top-cheese.jpg", desc: "جبنة زيادة بتنسحب مع كل قضمة." },
+          ].map((item) => (
+            <article className="top-card" key={item.name}>
+              <Image src={item.img} alt={item.name} width={640} height={540} sizes="(max-width: 768px) 100vw, 33vw" />
+              <div className="top-card-body">
+                <h3>{item.name}</h3>
+                <p>{item.desc}</p>
+                <div className="top-card-row">
+                  <span className="price">{item.price} شيكل</span>
+                  <a className="item-order" href={orderHref(item.name)} target="_blank" rel="noreferrer">اطلب هادا</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="menu" id="menu" aria-label="المنيو">
         <div className="menu-block">
           <div className="menu-head">
@@ -176,7 +229,10 @@ export default function RestaurantJourney() {
               {burgers.map((item) => (
                 <li key={item.name}>
                   <div><h3>{item.name}</h3><p>{item.desc}</p></div>
-                  <span className="price">السعر عند الطلب</span>
+                  <span className="item-actions">
+                    <span className="price">{item.price} شيكل</span>
+                    <a className="item-order" href={orderHref(item.name)} target="_blank" rel="noreferrer" aria-label={`اطلب ${item.name} عبر واتساب`}>اطلب هادا</a>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -196,7 +252,10 @@ export default function RestaurantJourney() {
               {pizzas.map((item) => (
                 <li key={item.name}>
                   <div><h3>{item.name}</h3><p>{item.desc}</p></div>
-                  <span className="price">السعر عند الطلب</span>
+                  <span className="item-actions">
+                    <span className="price">{item.price} شيكل</span>
+                    <a className="item-order" href={orderHref(item.name)} target="_blank" rel="noreferrer" aria-label={`اطلب ${item.name} عبر واتساب`}>اطلب هادا</a>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -204,18 +263,47 @@ export default function RestaurantJourney() {
         </div>
       </section>
 
-      <section className="order" id="order" aria-label="اطلب الآن">
+
+      <section className="info-section" id="info" aria-label="وين وإيمتى">
+        <div className="menu-head">
+          <p className="kicker">وين وإيمتى</p>
+          <h2>تعال أو اطلب توصيل</h2>
+        </div>
+        <div className="info-grid">
+          <div className="info-card"><h3>العنوان</h3><p>الرمال، مدينة غزة</p></div>
+          <div className="info-card"><h3>ساعات الدوام</h3><p>كل يوم<br />12 الظهر – 12 بالليل</p></div>
+          <div className="info-card"><h3>مناطق التوصيل</h3><p>الرمال، الجندي، الشاطئ، تل الهوى</p></div>
+          <div className="info-card"><h3>تابعنا</h3><p><a href="https://instagram.com/jamr.gaza" target="_blank" rel="noreferrer">إنستغرام @jamr.gaza</a><br /><a href={whatsappHref} target="_blank" rel="noreferrer">واتساب للطلب</a></p></div>
+        </div>
+      </section>
+
+      <section className="order" id="order" aria-label="اطلب هلقيت">
         <div className="order-inner">
           <p className="kicker">جمر</p>
           <h2>جعان؟ اطلب هلقيت</h2>
-          <p className="lead">برجر وبيتزا على الجمر، يوصلولك سخنين. السعر عند الطلب، والتوصيل حسب المنطقة.</p>
+          <p className="lead">برجر وبيتزا على الجمر، يوصلولك سخنين لباب البيت.</p>
           <a className="cta light big" href={whatsappHref} target="_blank" rel="noreferrer">اطلب عبر واتساب</a>
         </div>
       </section>
 
       <footer className="site-footer">
-        <p>جمر — برجر وبيتزا فقط.</p>
-        <a href={whatsappHref} target="_blank" rel="noreferrer">واتساب</a>
+        <div className="footer-cols">
+          <div>
+            <a className="brand" href="#top">جمر<span>.</span></a>
+            <p>برجر وبيتزا بس، على الجمر والحطب.<br />الرمال، مدينة غزة</p>
+          </div>
+          <nav aria-label="روابط الفوتر">
+            <a href="#journey">الرحلة</a>
+            <a href="#menu">المنيو</a>
+            <a href="#info">وين وإيمتى</a>
+            <a href="#order">اطلب هلقيت</a>
+          </nav>
+          <div>
+            <p>كل يوم 12 الظهر – 12 بالليل</p>
+            <p><a href={whatsappHref} target="_blank" rel="noreferrer">واتساب</a> · <a href="https://instagram.com/jamr.gaza" target="_blank" rel="noreferrer">إنستغرام</a></p>
+          </div>
+        </div>
+        <p className="footer-bottom">© 2026 جمر — برجر وبيتزا على الجمر، غزة.</p>
       </footer>
 
       <a className="wa-pill" href={whatsappHref} target="_blank" rel="noreferrer" aria-label="اطلب عبر واتساب">واتساب</a>
