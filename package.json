@@ -1,0 +1,1 @@
+{"dependencies":{"gsap":"^3.12.5","lenis":"^1.1.14","next":"^15.1.0","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"@types/node":"^22","@types/react":"^19","@types/react-dom":"^19","typescript":"^5"},"name":"jamr-restaurant-scroll","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}
