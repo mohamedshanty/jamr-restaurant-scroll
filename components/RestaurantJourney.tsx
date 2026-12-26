@@ -69,7 +69,7 @@ export default function RestaurantJourney() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ duration: 1.25, smoothWheel: true, anchors: true });
+    const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, anchors: true });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -119,7 +119,7 @@ export default function RestaurantJourney() {
 
       const animate = () => {
         raf = 0;
-        displayedProgress += (targetProgress - displayedProgress) * 0.2;
+        displayedProgress += (targetProgress - displayedProgress) * 0.32;
         if (Math.abs(targetProgress - displayedProgress) < 0.0004) displayedProgress = targetProgress;
         renderProgress(displayedProgress);
         if (displayedProgress !== targetProgress) raf = requestAnimationFrame(animate);
