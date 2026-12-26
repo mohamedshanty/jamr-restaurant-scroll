@@ -69,6 +69,8 @@ export default function RestaurantJourney() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
+    // على الجوال: لما شريط المتصفح يختفي أو يرجع ما نعيد حساب السكرول، عشان ما ينط
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, anchors: true });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);

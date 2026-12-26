@@ -23,7 +23,7 @@ section[id]{scroll-margin-top:80px}
 .nav-cta{background:var(--amber);color:#1a1206;font-weight:800;border-radius:999px;padding:10px 20px!important}
 
 .journey{background:var(--bg)}
-.stage{position:relative;width:100%;height:100svh;overflow:hidden;background:var(--bg)}
+.stage{position:relative;width:100%;height:100svh;height:100lvh;overflow:hidden;background:var(--bg)}
 .journey-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
   filter:saturate(1.12) contrast(1.05) brightness(1.02);}
 .copy-wrap{position:absolute;inset:0;pointer-events:none}
