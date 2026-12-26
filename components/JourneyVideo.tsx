@@ -17,7 +17,7 @@ const JourneyVideo = forwardRef<JourneyVideoHandle, { onError?: () => void }>(
       if (!video) return;
       video.pause();
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-      const startOffset = 1.2 / video.duration;
+      const startOffset = 0;
       const p = Math.min(1, Math.max(0, progressRef.current));
       const mapped = startOffset + p * (1 - startOffset);
       const target = mapped * (video.duration - 0.05);
