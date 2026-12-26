@@ -12,19 +12,20 @@ const DURATION = 24;
 const HOLD = 0.12; // آخر 12% من السكرول ثابتة على الفريم الأخير
 const scenes = [
   { kicker: "01 — الجمر", title: "بيبدأ من الجمر", text: "لحم بينشوي على جمر حقيقي، وجبنة بتذوب فوقه وهو سخن. هيك الطعم بينعمل." },
-  { kicker: "02 — البرجر", title: "طبقة فوق طبقة", text: "خس وبندورة وجبنة ذايبة على لحم مشوي. برجر جمر جاهز يتاكل، مش يتصور بس." },
+  { kicker: "02 — البرجر", title: "طبقة فوق طبقة", text: "خس وبندورة وجبنة ذايبة على لحم مشوي. برجر جمر جاهز يتاكل، مش بس للتصوير." },
   { kicker: "03 — البيتزا", title: "طالعة من فرن الحجر", text: "عجينة رقيقة مقرمشة من الأطراف، صوص بندورة وموزاريلا على نار حقيقية." },
-  { kicker: "04 — الجبنة", title: "شدّها… الجبنة بتمغط", text: "قطعة سخنة وجبنة بتمغط معك لآخر لحظة. هيك بتوصل لعندك." },
-  { kicker: "05 — جمر", title: "برجر وبيتزا. بس.", text: "ما بنعمل غيرهم، وعشان هيك بنعملهم صح. جعان؟ اطلب هلقيت واتساب." },
+  { kicker: "04 — الجبنة", title: "شدّها، الجبنة بتمغط", text: "قطعة سخنة وجبنة بتمغط معك لآخر لحظة. هيك بتوصل لعندك." },
+  { kicker: "05 — جمر", title: "برجر وبيتزا. بس.", text: "ما بنعمل غيرهم، وعشان هيك بنعملهم صح. جعان؟ اطلب هلقيت عالواتساب." },
 ];
-const sceneRanges = [[0, 5], [5, 12], [12, 17], [17, 21], [21, 24]] as const;
+// مطابقة للقطات الفيديو: الجمر والشوّاية والشيدر، البرجر، (شرار وأسود بدون نص)، الفرن، شد الجبنة، الختام
+const sceneRanges = [[0, 8.8], [8.8, 12.6], [14.4, 18], [18, 21.6], [21.6, 24]] as const;
 const whatsappHref = `https://wa.me/972597867603?text=${encodeURIComponent("مرحباً جمر، بدي أطلب")}`;
 const orderHref = (item: string) =>
   `https://wa.me/972597867603?text=${encodeURIComponent(`مرحباً جمر، بدي أطلب: ${item}`)}`;
 
 const burgers = [
   { name: "برجر جمر الكلاسيك", desc: "لحم بقري مشوي على الجمر، جبنة شيدر ذايبة، خس وبندورة وصوص جمر." },
-  { name: "دبل سماش", desc: "قطعتين لحم مضغوطين على الصاج، جبنة مضاعفة وبصل مكرمل." },
+  { name: "دبل سماش", desc: "قطعتين لحم مضغوطين على الجمر، جبنة مضاعفة وبصل مكرمل." },
   { name: "برجر الجبنة الممغط", desc: "جبنة زيادة تنسحب مع كل قضمة، مخلل وصوص حار خفيف." },
 ];
 const pizzas = [
@@ -86,7 +87,8 @@ export default function RestaurantJourney() {
         videoHandle.current?.setProgress(p);
         const time = p * DURATION;
         const found = sceneRanges.findIndex(([a, b]) => time >= a && time < b);
-        const activeIdx = time >= DURATION ? scenes.length - 1 : Math.max(0, found);
+        // بين المشاهد (الشرار والشاشة السودا) خلي النقطة على آخر مشهد بدل ما ترجع للأول
+        const activeIdx = time >= DURATION ? scenes.length - 1 : found === -1 ? activeSceneRef.current : found;
         if (activeIdx !== activeSceneRef.current) {
           activeSceneRef.current = activeIdx;
           setActiveScene(activeIdx);
@@ -212,7 +214,7 @@ export default function RestaurantJourney() {
           {[
             { name: "برجر جمر الكلاسيك", img: "/images/top-burger.jpg", desc: "لحم على الجمر وجبنة شيدر ذايبة وصوص جمر." },
             { name: "بيبروني على الحطب", img: "/images/top-pizza.jpg", desc: "بيبروني مقرمش وموزاريلا على عجينة رقيقة." },
-            { name: "برجر الجبنة الممغط", img: "/images/top-cheese.jpg", desc: "جبنة زيادة بتنسحب مع كل قضمة." },
+            { name: "برجر الجبنة الممغط", img: "/images/top-cheese.jpg", desc: "جبنة زيادة تنسحب مع كل قضمة." },
           ].map((item) => (
             <article className="top-card" key={item.name}>
               <Image src={item.img} alt={item.name} width={640} height={540} sizes="(max-width: 768px) 100vw, 33vw" />
@@ -287,7 +289,7 @@ export default function RestaurantJourney() {
           <div className="info-card"><h3>العنوان</h3><p>الرمال، مدينة غزة</p></div>
           <div className="info-card"><h3>ساعات الدوام</h3><p>كل يوم<br />12 الظهر – 12 بالليل</p></div>
           <div className="info-card"><h3>مناطق التوصيل</h3><p>الرمال، الجندي، الشاطئ، تل الهوى</p></div>
-          <div className="info-card"><h3>تابعنا</h3><p><a href="https://instagram.com/jamr.gaza" target="_blank" rel="noreferrer">إنستغرام @jamr.gaza</a><br /><a href={whatsappHref} target="_blank" rel="noreferrer">واتساب للطلب</a></p></div>
+          <div className="info-card"><h3>تابعنا</h3><p><a href="https://instagram.com/jamr.gaza" target="_blank" rel="noreferrer">إنستغرام <bdi dir="ltr">@jamr.gaza</bdi></a><br /><a href={whatsappHref} target="_blank" rel="noreferrer">واتساب للطلب</a></p></div>
         </div>
       </section>
 

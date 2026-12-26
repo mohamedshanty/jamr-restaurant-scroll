@@ -144,3 +144,4 @@ section[id]{scroll-margin-top:80px}
   .scene-copy:last-child{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
   .title-reveal{font-size:clamp(1.9rem,8.4vw,2.6rem)}
 }
+@media (min-width:769px){.journey-video{object-position:0% 50%}}
