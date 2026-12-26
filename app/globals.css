@@ -145,3 +145,11 @@ section[id]{scroll-margin-top:80px}
   .title-reveal{font-size:clamp(1.9rem,8.4vw,2.6rem)}
 }
 @media (min-width:769px){.journey-video{object-position:0% 50%}}
+
+/* الجوال: الأكل صار بأعلى الفيديو والجزء التحتاني غامق للنص، فبنقرّب النص والنقاط من تحت */
+@media (max-width:768px){
+  .journey-video{object-position:30% 0%}
+  .scene-copy{padding-bottom:76px;background:linear-gradient(to top,#0b0b0b 0%,rgba(11,11,11,.85) 24%,transparent 42%)}
+  .scene-copy:last-child{padding-bottom:44px}
+  .dots{bottom:30px}
+}
