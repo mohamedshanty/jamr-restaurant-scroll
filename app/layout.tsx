@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo, Kufam } from "next/font/google";
+import { Almarai, Rakkas } from "next/font/google";
 import "./globals.css";
 
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700"],
+const almarai = Almarai({
+  subsets: ["arabic"],
+  weight: ["400", "700", "800"],
   variable: "--font-body",
   display: "swap",
 });
-const kufam = Kufam({
+const rakkas = Rakkas({
   subsets: ["arabic", "latin"],
-  weight: ["600", "800", "900"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} ${kufam.variable}`}>
+    <html lang="ar" dir="rtl" className={`${almarai.variable} ${rakkas.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
